@@ -1,0 +1,46 @@
+<dashboard theme="dark">
+  <label>SOC L1 Monitoring: Windows Authentication</label>
+  <description>Live monitoring for brute force attempts and authentication anomalies.</description>
+  <row>
+    <panel>
+      <title>Failed Logins (Last 24 Hours)</title>
+      <single>
+        <search>
+          <query>index=windows source="WinEventLog:Security" EventCode=4625 | stats count</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0x53a051","0xf8be34","0xf1813f","0xdc4e41"]</option>
+        <option name="rangeValues">[10,50,100]</option>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Top Targeted Accounts</title>
+      <chart>
+        <search>
+          <query>index=windows EventCode=4625 | top limit=10 Account_Name</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Brute Force Activity Over Time</title>
+      <chart>
+        <search>
+          <query>index=windows EventCode=4625 | timechart count span=1h</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">line</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+  </row>
+</dashboard>
